@@ -209,12 +209,17 @@
         <input type="text" id="session-notes" placeholder="Ex : bonne vitesse sur le bench, épaule ok…" onchange="saveNotes()">
       </div>
 
-      <div class="actions-row">
+      <div style="margin-top:12px;">
         <button class="btn btn-green" id="complete-btn" onclick="toggleComplete()">✓ Valider la séance</button>
-        <button class="btn btn-amber" onclick="postponeSession()">⏭ Reporter (+1 jour)</button>
       </div>
-      <div style="margin-top:8px;">
-        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="cascadePostpone()">Décaler cette séance et toutes les suivantes (+1 jour)</button>
+      <div class="actions-row">
+        <button class="btn btn-amber" onclick="shiftSession(-1)">⏮ Avancer (−1 jour)</button>
+        <button class="btn btn-amber" onclick="shiftSession(1)">⏭ Reporter (+1 jour)</button>
+      </div>
+      <div class="muted-p" style="margin:10px 0 4px; text-align:center;">Cette séance et toutes les suivantes</div>
+      <div class="actions-row" style="margin-top:0;">
+        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="shiftFrom(-1)">−1 jour</button>
+        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="shiftFrom(1)">+1 jour</button>
       </div>
     </div>
   </div>
@@ -701,9 +706,8 @@ function allSessions() {
 }
 function sessionIndex(w, d) { return allSessions().findIndex(s => s.w === w && s.d === d); }
 
-function getScheduledDate(w, d) {
-  const base = new Date(state.startDate + 'T00:00:00');
-  if (isNaN(base)) return '—';
+// Nombre de jours entre le début du cycle et la séance (reports et avances compris)
+function scheduledDays(w, d) {
   let days;
   if (state.freq === 3) {
     const i = sessionIndex(w, d);
@@ -711,7 +715,13 @@ function getScheduledDate(w, d) {
   } else {
     days = (w - 1) * 7 + DAY_OFFSETS[d];
   }
-  days += getSessionData(w, d).offsetDays || 0;
+  return days + (getSessionData(w, d).offsetDays || 0);
+}
+
+function getScheduledDate(w, d) {
+  const base = new Date(state.startDate + 'T00:00:00');
+  if (isNaN(base)) return '—';
+  const days = scheduledDays(w, d);
   base.setDate(base.getDate() + days);
   return base.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
 }
@@ -785,7 +795,7 @@ function render() {
     const s = getSessionData(w, dt.id);
     const btn = document.createElement('div');
     btn.className = `day-pill ${dt.id === state.currentDay ? 'active' : ''} ${s.status === 'done' ? 'done' : ''} ${s.status === 'postponed' ? 'postponed' : ''}`;
-    btn.innerHTML = `${esc(dt.short)}<br><span style="font-size:10px;opacity:0.8">${s.status === 'done' ? '✓ Fait' : (s.status === 'postponed' ? '⏭ Reporté' : esc(getScheduledDate(w, dt.id)))}</span>`;
+    btn.innerHTML = `${esc(dt.short)}<br><span style="font-size:10px;opacity:0.8">${s.status === 'done' ? '✓ Fait' : (s.status === 'postponed' ? '⏭ ' + esc(getScheduledDate(w, dt.id)) : esc(getScheduledDate(w, dt.id)))}</span>`;
     btn.onclick = () => { state.currentDay = dt.id; saveState(); render(); };
     pillsEl.appendChild(btn);
   });
@@ -793,7 +803,7 @@ function render() {
   const dayTpl = days.find(d => d.id === state.currentDay);
   const sData = getSessionData(w, dayTpl.id);
   document.getElementById('session-name').textContent = dayTpl.title;
-  document.getElementById('session-date-info').textContent = `Date prévue : ${getScheduledDate(w, dayTpl.id)}` + (sData.offsetDays ? ` (+${sData.offsetDays} j de report)` : '');
+  document.getElementById('session-date-info').textContent = `Date prévue : ${getScheduledDate(w, dayTpl.id)}` + (sData.offsetDays > 0 ? ` (reportée de ${sData.offsetDays} j)` : sData.offsetDays < 0 ? ` (avancée de ${-sData.offsetDays} j)` : '');
   document.getElementById('session-notes').value = sData.notes || '';
   document.getElementById('complete-btn').textContent = sData.status === 'done' ? '↺ Annuler la validation' : '✓ Valider la séance';
 
@@ -937,26 +947,48 @@ function toggleComplete() {
   render();
 }
 
-function postponeSession() {
+function updateShiftStatus(sData) {
+  if (sData.status === 'done') return;
+  sData.status = sData.offsetDays > 0 ? 'postponed' : 'pending';
+}
+
+// Une séance ne peut pas être avancée au jour (ou avant le jour) de la séance précédente
+function canAdvance() {
+  const list = allSessions();
+  const i = sessionIndex(state.currentWeek, state.currentDay);
+  if (i <= 0) return true;
+  const prev = list[i - 1];
+  return scheduledDays(state.currentWeek, state.currentDay) - 1 > scheduledDays(prev.w, prev.d);
+}
+
+function shiftSession(delta) {
+  if (delta < 0 && !canAdvance()) {
+    alert('Impossible d\'avancer : la séance précédente est prévue la veille ou le même jour.');
+    return;
+  }
   const sData = getSessionData(state.currentWeek, state.currentDay);
-  sData.status = 'postponed';
-  sData.offsetDays = (sData.offsetDays || 0) + 1;
+  sData.offsetDays = (sData.offsetDays || 0) + delta;
+  updateShiftStatus(sData);
   saveState();
   render();
 }
 
-function cascadePostpone() {
+function shiftFrom(delta) {
+  if (delta < 0 && !canAdvance()) {
+    alert('Impossible d\'avancer : la séance précédente est prévue la veille ou le même jour.');
+    return;
+  }
   const list = allSessions();
   const from = sessionIndex(state.currentWeek, state.currentDay);
-  list.slice(from).forEach(s => {
-    const d = getSessionData(s.w, s.d);
-    d.offsetDays = (d.offsetDays || 0) + 1;
+  list.slice(from).forEach((x, n) => {
+    const d = getSessionData(x.w, x.d);
+    d.offsetDays = (d.offsetDays || 0) + delta;
+    if (n === 0) updateShiftStatus(d);
+    else if (d.status === 'postponed' && d.offsetDays <= 0) d.status = 'pending';
   });
-  const cur = getSessionData(state.currentWeek, state.currentDay);
-  if (cur.status === 'pending') cur.status = 'postponed';
   saveState();
   render();
-  alert('Cette séance et toutes les suivantes ont été décalées de +1 jour.');
+  alert(`Cette séance et toutes les suivantes ont été ${delta > 0 ? 'reportées' : 'avancées'} d'un jour.`);
 }
 
 function changeWeek(delta) {
