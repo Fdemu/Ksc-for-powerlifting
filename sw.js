@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ksc-power-pwa-v4';
+const CACHE_NAME = 'ksc-power-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
