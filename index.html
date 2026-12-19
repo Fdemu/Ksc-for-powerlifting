@@ -40,7 +40,7 @@
   .container { max-width: 600px; margin: 0 auto; padding: 14px; }
 
   .tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
     background: var(--card); padding: 5px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border);
   }
   .tab-btn {
@@ -131,6 +131,17 @@
   .preset-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 9px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .timer-ctrls { display: flex; gap: 6px; }
 
+  .guide details { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+  .guide summary { padding: 14px 16px; font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+  .guide summary::-webkit-details-marker { display: none; }
+  .guide summary::after { content: '+'; color: var(--accent); font-weight: 900; }
+  .guide details[open] summary::after { content: '−'; }
+  .guide .g-body { padding: 0 16px 14px; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
+  .guide .g-body p { margin-bottom: 8px; }
+  .guide .g-body ul { margin: 0 0 8px 18px; }
+  .guide .g-body li { margin-bottom: 4px; }
+  .guide .g-body strong { color: var(--text); }
+
   .hidden { display: none !important; }
   .info-box {
     background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35);
@@ -162,7 +173,8 @@
 
   <div class="tabs">
     <button class="tab-btn active" id="tab-workout" onclick="switchTab('workout')">Séances</button>
-    <button class="tab-btn" id="tab-1rm" onclick="switchTab('1rm')">1RM & Charges</button>
+    <button class="tab-btn" id="tab-1rm" onclick="switchTab('1rm')">1RM</button>
+    <button class="tab-btn" id="tab-help" onclick="switchTab('help')">Guide</button>
     <button class="tab-btn" id="tab-guide" onclick="switchTab('guide')">Réglages</button>
   </div>
 
@@ -262,6 +274,98 @@
       <div class="card-title">Table des pourcentages</div>
       <div id="pct-table"></div>
     </div>
+  </div>
+
+  <!-- TAB: GUIDE -->
+  <div id="view-help" class="hidden guide">
+    <p class="muted-p">Résumé de la méthode, rédigé pour l'application. Pour le détail, reporte-toi au livre d'Andy Baker.</p>
+
+    <details open>
+      <summary>Le principe</summary>
+      <div class="g-body">
+        <p>Le cycle dure 7 semaines : 6 semaines de travail, puis 1 semaine de décharge. Il se répète ensuite autant de fois que tu veux.</p>
+        <p>Deux types de séances alternent : des séances <strong>lourdes</strong> (1 à 3 reps à 90 % ou plus) et des séances de <strong>volume</strong> (75 à 85 %). Chaque mouvement n'est pas travaillé lourd et en volume toutes les semaines : c'est ce qui te permet d'arriver frais à chaque séance.</p>
+        <p>Les pourcentages des mouvements principaux sont éprouvés : ne les modifie pas. Seuls les accessoires peuvent s'ajuster.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Avant de commencer</summary>
+      <div class="g-body">
+        <p>Si tu arrives fatigué d'un autre programme, fais d'abord 1 à 2 semaines légères : 2 séances par semaine avec squat et bench en 3×5 vers 70 %, plus une série de 5 au deadlift.</p>
+        <p>Si tu reprends après une pause, tu peux démarrer directement à la semaine 1.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Les séances de volume</summary>
+      <div class="g-body">
+        <p>Le volume suit deux vagues identiques : 75 %, 80 %, 85 % en semaines 1 à 3, puis encore 75 %, 80 %, 85 % en semaines 4 à 6, mais avec plus de répétitions.</p>
+        <p>La semaine 4 doit sembler plus facile que la 3 : c'est voulu.</p>
+        <p>Si une séance te paraît trop facile, durcis-la sans toucher aux pourcentages :</p>
+        <ul>
+          <li>réduis le repos entre les séries ;</li>
+          <li>ajoute une pause en bas du squat ou sur la poitrine au bench ;</li>
+          <li>pousse chaque rep le plus vite possible.</li>
+        </ul>
+        <p>Ajouter un peu de charge en semaines 4 à 6 est possible, mais avec prudence : le volume y est déjà plus élevé.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Squat</summary>
+      <div class="g-body">
+        <p>Fais toujours tes séances lourdes et de volume avec le style de squat que tu utilises en compétition. Le low-bar est recommandé ; le high-bar convient si ton corps ne permet pas le low-bar.</p>
+        <p>Le <strong>squat léger</strong> sert à entretenir la technique les jours de deadlift. Pour ton premier cycle, garde le squat léger classique. Ensuite, si ta technique est solide, tu peux choisir une variante pour corriger un point faible (front squat, pause, box, pin, barre spéciale). Avec une variante, garde le même nombre de séries et de reps, et choisis une charge que tu tiens sans rater. Pour le front squat, des séries de 3 sont plus adaptées que des séries de 5.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Deadlift</summary>
+      <div class="g-body">
+        <p>Le deadlift n'a pas de séance de volume à lui. Sa progression vient du volume au squat, des séries de retour après les séances lourdes, et des accessoires (rack pull, SLDL).</p>
+        <p>La récupération au deadlift varie beaucoup d'une personne à l'autre : écoute-toi. L'idéal est d'en faire le maximum que tu peux encaisser pendant les 6 semaines, pour que la décharge de la semaine 7 soit la plus efficace possible.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Bench et accessoires</summary>
+      <div class="g-body">
+        <p>Le bench se travaille lourd une semaine sur deux ; l'autre semaine, c'est le bench prise serrée. L'overhead press sert d'accessoire après le bench volume.</p>
+        <ul>
+          <li><strong>Développé haltères</strong> : une série d'échauffement légère, puis ta série la plus lourde proche de l'échec entre 8 et 10 reps. Repos court, puis allège un peu à chaque série pour rester dans la fourchette. Si tu fais 10 reps sur la série lourde, monte la prochaine fois.</li>
+          <li><strong>Triceps</strong> : change d'exercice à chaque séance pour éviter la stagnation et ménager tes coudes.</li>
+          <li><strong>Rack pull</strong> : barre quelques centimètres sous les genoux, prise double pronation avec sangles. On y tire souvent un peu plus lourd qu'au deadlift, mais moins au début.</li>
+          <li><strong>SLDL</strong> : chaque rep part du sol, genoux très légèrement fléchis. Compte 20 à 30 % de moins qu'au deadlift.</li>
+          <li><strong>Bench prise serrée</strong> : l'index sur la limite du moletage. Utilise un pareur ou les sécurités : les triceps peuvent lâcher sans prévenir.</li>
+          <li><strong>Rowing barre</strong> : le style qui te convient, très strict, dos verrouillé. Tu peux le faire depuis les sécurités juste après le rack pull pour gagner du temps.</li>
+          <li><strong>Tractions ou dips trop durs</strong> : remplace par du tirage vertical ou du rowing inversé, et par des extensions triceps ou des pompes.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Adapter le programme</summary>
+      <div class="g-body">
+        <p><strong>3 jours par semaine</strong> : garde exactement le même ordre de séances, réparties sur lundi, mercredi et vendredi (réglage dans l'onglet Réglages). Le cycle dure simplement plus longtemps. C'est une bonne option après 40 ans, ou si ton sommeil et ton alimentation sont irréguliers. Tu peux aussi passer à 3 jours seulement à partir de la semaine 4, quand la fatigue s'accumule.</p>
+        <p><strong>Accessoires</strong> : si tu récupères mal, réduis-les ou supprime-les. En revanche, n'ajoute rien et ne modifie pas les 1 ou 2 mouvements principaux de chaque séance.</p>
+        <p>Le squat léger peut se faire après le deadlift. Si tu fais de la compétition, mieux vaut t'habituer à tirer après avoir squatté.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Compétition et nouveau cycle</summary>
+      <div class="g-body">
+        <p>Active la compétition dans les Réglages : la semaine 7 devient une décharge le mardi et la compétition le samedi. L'application te suggère tes 3 essais :</p>
+        <ul>
+          <li>1er essai : 90 à 95 % de ton max de semaine 1 ;</li>
+          <li>2e essai : environ 5 % au-dessus de ce max ;</li>
+          <li>3e essai : selon tes sensations.</li>
+        </ul>
+        <p><strong>Sans compétition</strong>, après la décharge, recommence un cycle la semaine suivante avec de nouveaux tests.</p>
+        <p><strong>Après une compétition</strong>, tu peux enchaîner sans refaire les tests : prends 3 à 4 jours de repos complet, entre tes meilleures barres de la compétition dans l'onglet 1RM, puis reprends au jeudi de la semaine 1 (volume à 75 %). En semaine 2, saute le test au deadlift et fais seulement la série max à 75 %.</p>
+      </div>
+    </details>
   </div>
 
   <!-- TAB 3: SETTINGS & BACKUP -->
@@ -863,7 +967,7 @@ function changeWeek(delta) {
 }
 
 function switchTab(tab) {
-  ['workout', '1rm', 'guide'].forEach(t => {
+  ['workout', '1rm', 'help', 'guide'].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
     document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
   });
