@@ -105,6 +105,7 @@
   .ex-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; gap: 6px; }
   .ex-name { font-weight: 700; font-size: 14px; }
   .ex-target { font-size: 12px; color: var(--accent); font-weight: 700; background: rgba(239,68,68,0.12); padding: 3px 8px; border-radius: 6px; text-align: right; }
+  .ex-choice { margin: 4px 0 6px; padding: 8px 10px; font-size: 14px; }
   .ex-note { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 4px; }
   .ref-hint { font-size: 12px; color: var(--amber); font-weight: 600; margin-top: 4px; }
   .set-row { display: grid; grid-template-columns: 42px 1fr 1fr 38px; gap: 8px; align-items: center; margin-top: 6px; }
@@ -363,16 +364,26 @@ function test(lift, name, note, backoff = [], scheme = '1RM') {
 }
 const rep = (n, s) => Array.from({ length: n }, () => ({ ...s }));
 
+const withChoices = (ex, choices, extra = {}) => ({ ...ex, choices, ...extra });
+
 const X = {
-  dbBench: () => acc('dbbench', 'Développé haltères (plat ou incliné)', 3, 5, '8-10',
+  dbBench: () => withChoices(acc('dbbench', 'Développé haltères', 3, 5, '8-10',
     'Repos 2-3 min, amplitude complète. Série la plus lourde d\'abord, puis allège un peu à chaque série pour rester entre 8 et 10. Si tu fais 10 à la 1re série, monte la prochaine fois.'),
-  triceps: () => acc('triceps', 'Extensions triceps', 3, 5, '10-15', 'Change d\'exercice à chaque séance : barre EZ, haltère, poulie, machine…'),
-  bbRow: () => acc('bbrow', 'Rowing barre', 3, 5, '8-10', 'Repos 2-3 min. Strict, dos verrouillé, tire avec les dorsaux.'),
-  dbRow: () => acc('dbrow', 'Rowing haltère 1 bras ou tirage assis', 3, 5, '8-10', 'Repos 2-3 min.'),
-  chins: () => acc('chins', 'Tractions (max) ou tirage vertical (8-10)', 3, 5, 'max', null),
-  dips: () => acc('dips', 'Dips', 5, 5, 'max', 'Vise au moins 25 répétitions au total. Si impossible : extensions triceps 3-5×10-15 ou pompes.'),
-  sldl: (reps, ref) => ({ ...acc('sldl', 'Soulevé jambes tendues (SLDL)', 2, 3, String(reps),
-    'Depuis le sol à chaque rep, genoux très légèrement fléchis. Environ 20-30 % de moins qu\'au deadlift.' + (ref ? ` Fais mieux qu'en semaine ${ref}.` : '')), ref }),
+    ['Développé haltères plat', 'Développé haltères incliné']),
+  triceps: () => withChoices(acc('triceps', 'Extensions triceps', 3, 5, '10-15', 'À changer à chaque séance : la variante suivante t\'est proposée automatiquement.'),
+    ['Barre EZ allongé (skull crusher)', 'Haltères allongé', 'Barre EZ derrière la nuque', 'Haltère 1 bras derrière la nuque', 'Poulie haute à la corde', 'Poulie haute à la barre', 'Machine triceps'],
+    { rotate: true }),
+  bbRow: () => withChoices(acc('bbrow', 'Rowing barre', 3, 5, '8-10', 'Repos 2-3 min. Strict, dos verrouillé, tire avec les dorsaux. Sangles conseillées.'),
+    ['Rowing barre prise pronation', 'Rowing barre prise supination', 'Rowing barre depuis les sécurités']),
+  dbRow: () => withChoices(acc('dbrow', 'Tirage horizontal', 3, 5, '8-10', 'Repos 2-3 min.'),
+    ['Rowing haltère 1 bras', 'Tirage assis à la poulie', 'Tirage assis à la machine']),
+  chins: () => withChoices(acc('chins', 'Tirage vertical', 3, 5, 'max', 'Tractions : répétitions max. Tirage à la poulie : 8-10.'),
+    ['Tractions prise pronation', 'Tractions prise supination', 'Tirage vertical à la poulie (8-10)', 'Rowing inversé anneaux ou TRX']),
+  dips: () => withChoices(acc('dips', 'Dips', 5, 5, 'max', 'Vise au moins 25 répétitions au total.'),
+    ['Dips', 'Extensions triceps 10-15 reps', 'Pompes (max)']),
+  sldl: (reps, ref) => withChoices(acc('sldl', 'Soulevé jambes tendues (SLDL)', 2, 3, String(reps),
+    'Depuis le sol à chaque rep, genoux très légèrement fléchis. Environ 20-30 % de moins qu\'au deadlift.' + (ref ? ` Fais mieux qu'en semaine ${ref}.` : '')),
+    ['SLDL depuis le sol', 'SLDL sur plateforme (2-5 cm)'], { ref }),
   ohp: (reps, ref) => ({ id: 'ohp', name: 'Overhead Press', scheme: `3×${reps} + 1×10-12`, ref,
     note: ref ? `Fais mieux qu'en semaine ${ref} sur les séries de ${reps} (plus lourd ou plus de reps).` : null,
     sets: [...rep(3, { reps }), { reps: '10-12' }] }),
@@ -380,8 +391,10 @@ const X = {
     note: (ref ? `Série de 5 avec 2,5 à 10 kg de plus qu'en semaine ${ref}.` : 'Monte jusqu\'à une série de 5 prudente.')
       + ' Puis retire 10 % pour une série de 8-10. Barre juste sous les genoux, sangles conseillées.',
     sets: [{ reps: '5' }, { reps: '8-10', fromPrev: 0.9 }] }),
-  lightSquat: (pct) => main('lightsquat', 'Squat léger', 3, 5, pct, 'squat', null,
-    'Pour entretenir la technique. Variante possible (front, pause, box…) avec le même volume. Peut se faire après le deadlift.'),
+  lightSquat: (pct) => withChoices(main('lightsquat', 'Squat léger', 3, 5, pct, 'squat', null,
+    'Pour entretenir la technique. Peut se faire après le deadlift. Avec une variante : même volume, charge choisie au ressenti, sans rater de reps.'),
+    ['Squat léger (% du max)', 'Front squat', 'Squat avec pause', 'Box squat', 'Pin squat', 'Squat barre safety', 'Squat barre cambrée'],
+    { pctOnlyFirst: true }),
   cgNote: 'Index sur la limite du moletage. Pareur ou sécurités conseillés : ça peut lâcher d\'un coup.',
 };
 
@@ -514,12 +527,14 @@ let state = {
   startDate: todayISO(true),
   freq: 4,
   meet: false,
+  lastChoice: {},
   sessions: {}
 };
 
 function normalizeState() {
   state.maxes = { ...DEFAULT_MAXES, ...(state.maxes || {}) };
   if (!state.sessions || typeof state.sessions !== 'object') state.sessions = {};
+  if (!state.lastChoice || typeof state.lastChoice !== 'object') state.lastChoice = {};
   state.freq = Number(state.freq) === 3 ? 3 : 4;
   state.meet = !!state.meet;
   state.currentWeek = Math.min(7, Math.max(1, parseInt(state.currentWeek) || 1));
@@ -567,6 +582,7 @@ function getSessionData(w, d) {
   if (!state.sessions[k]) state.sessions[k] = { status: 'pending', offsetDays: 0, notes: '', logs: {}, extra: {} };
   if (!state.sessions[k].extra) state.sessions[k].extra = {};
   if (!state.sessions[k].logs) state.sessions[k].logs = {};
+  if (!state.sessions[k].choice) state.sessions[k].choice = {};
   return state.sessions[k];
 }
 
@@ -620,6 +636,36 @@ function bestLogged(w, exId) {
   return best;
 }
 
+function getChoice(ex, sData) {
+  if (!ex.choices) return null;
+  const saved = sData.choice[ex.id];
+  if (saved && ex.choices.includes(saved)) return saved;
+  const last = state.lastChoice[ex.id];
+  const i = last ? ex.choices.indexOf(last.v) : -1;
+  if (i < 0) return ex.choices[0];
+  return ex.rotate ? ex.choices[(i + 1) % ex.choices.length] : last.v;
+}
+
+function currentExercises() {
+  return buildWeek(state.currentWeek).find(d => d.id === state.currentDay).exercises;
+}
+
+// Fige la variante affichée dès que la séance est notée, et la mémorise pour les prochaines fois
+function rememberChoice(exIdx, value) {
+  const ex = currentExercises()[exIdx];
+  if (!ex || !ex.choices) return;
+  const sData = getSessionData(state.currentWeek, state.currentDay);
+  const v = value || getChoice(ex, sData);
+  sData.choice[ex.id] = v;
+  state.lastChoice[ex.id] = { v, k: getSessionKey(state.currentWeek, state.currentDay) };
+}
+
+function setChoice(exIdx, value) {
+  rememberChoice(exIdx, value);
+  saveState();
+  render();
+}
+
 function render() {
   const w = state.currentWeek;
   const days = buildWeek(w);
@@ -660,9 +706,11 @@ function render() {
     const sets = ex.sets.concat(rep(extra, { reps: ex.sets[ex.sets.length - 1].reps }));
     const pcts = [...new Set(ex.sets.filter(s => s.pct).map(s => s.pct))];
     const uniform = pcts.length === 1 && ex.sets.every(s => s.pct === pcts[0]);
+    const choice = getChoice(ex, sData);
+    const pctOff = ex.pctOnlyFirst && choice !== ex.choices[0];
 
     let target = esc(ex.scheme);
-    if (uniform && ex.lift) target += ` • ${fmtKg(round25(state.maxes[ex.lift] * pcts[0]))} kg (${fmtKg(Math.round(pcts[0] * 1000) / 10)} %)`;
+    if (uniform && ex.lift && !pctOff) target += ` • ${fmtKg(round25(state.maxes[ex.lift] * pcts[0]))} kg (${fmtKg(Math.round(pcts[0] * 1000) / 10)} %)`;
     if (ex.test) target += `<br><span style="font-weight:600;opacity:0.85">max actuel : ${fmtKg(state.maxes[ex.lift])} kg</span>`;
 
     const box = document.createElement('div');
@@ -672,6 +720,11 @@ function render() {
         <span class="ex-name">${esc(ex.name)}</span>
         <span class="ex-target">${target}${ex.alt ? `<br><span style="font-weight:600;opacity:0.85">${esc(ex.alt)}</span>` : ''}</span>
       </div>`;
+    if (ex.choices) {
+      html += `<select class="ex-choice" aria-label="Variante : ${esc(ex.name)}" onchange="setChoice(${exIdx}, this.value)">${ex.choices.map(c => `<option${c === choice ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>`;
+      const last = state.lastChoice[ex.id];
+      if (ex.rotate && last && last.k !== getSessionKey(w, dayTpl.id)) html += `<div class="ex-note">Dernière fois : ${esc(last.v)}</div>`;
+    }
     if (ex.note) html += `<div class="ex-note">${esc(ex.note)}</div>`;
     if (ex.ref) {
       const b = bestLogged(ex.ref, ex.id);
@@ -682,7 +735,7 @@ function render() {
     sets.forEach((set, i) => {
       const logKey = `${exIdx}_${i}`;
       const log = sData.logs[logKey] || {};
-      let tgt = targetFor(set);
+      let tgt = pctOff ? null : targetFor(set);
       if (set.fromPrev) {
         const prevW = parseFloat((sData.logs[`${exIdx}_${i - 1}`] || {}).w);
         if (prevW > 0) tgt = round25(prevW * set.fromPrev);
@@ -693,7 +746,7 @@ function render() {
       let label = set.label || (set.test ? '1RM' : 'S' + (i + 1));
       let sub = '';
       if (set.pctMax) sub = `${Math.round(set.pct * 100)}-${Math.round(set.pctMax * 100)} %`;
-      else if (!uniform && set.pct) sub = `${fmtKg(Math.round(set.pct * 1000) / 10)} %`;
+      else if (!uniform && set.pct && !pctOff) sub = `${fmtKg(Math.round(set.pct * 1000) / 10)} %`;
       else if (set.fromPrev) sub = '−10 %';
 
       const row = document.createElement('div');
@@ -736,6 +789,7 @@ function updateLog(key, field, val, rerender) {
   const sData = getSessionData(state.currentWeek, state.currentDay);
   if (!sData.logs[key]) sData.logs[key] = {};
   sData.logs[key][field] = val;
+  rememberChoice(parseInt(key));
   saveState();
   if (rerender) render();
 }
@@ -747,6 +801,7 @@ function toggleSetDone(key, defW, defR) {
   if (l.r === undefined && defR) l.r = defR;
   l.done = !l.done;
   if (l.done) startTimer();
+  rememberChoice(parseInt(key));
   saveState();
   render();
 }
