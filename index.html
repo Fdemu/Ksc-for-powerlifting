@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#020617">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KSC Power">
+<title>KSC Powerlifting</title>
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-alt: #283548;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #ef4444;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 130px; min-height: 100vh; }
+  header {
+    background: #020617; padding: 16px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-box {
+    width: 36px; height: 36px; background: var(--accent); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; letter-spacing: -0.5px; color: white;
+  }
+  h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+  .subtitle { font-size: 11px; color: var(--muted); }
+  .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: var(--card); padding: 5px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent; border: none; color: var(--muted); padding: 10px 6px;
+    border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.2s;
+  }
+  .tab-btn.active { background: var(--accent); color: white; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  input, select {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 10px 12px; border-radius: 8px; font-size: 15px; font-weight: 600;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+  .btn {
+    background: var(--accent); color: white; border: none; padding: 11px 16px;
+    border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-secondary { background: var(--card-alt); border: 1px solid var(--border); color: var(--text); }
+  .btn-amber { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--amber); color: var(--amber); }
+  .btn-green { background: var(--green); color: #052e16; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; border-radius: 7px; }
+
+  .week-nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card); padding: 10px 14px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border);
+  }
+  .week-nav button {
+    background: var(--card-alt); border: 1px solid var(--border); color: var(--text); flex-shrink: 0;
+    width: 34px; height: 34px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer;
+  }
+  .week-label { text-align: center; }
+  .week-label strong { display: block; font-size: 15px; }
+  .week-label span { font-size: 12px; color: var(--muted); }
+
+  .day-pills { display: grid; gap: 6px; margin-bottom: 14px; }
+  .day-pill {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 4px; border-radius: 10px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 700;
+  }
+  .day-pill.active { border-color: var(--accent); color: white; background: rgba(239, 68, 68, 0.15); }
+  .day-pill.done { border-color: var(--green); color: var(--green); }
+  .day-pill.postponed { border-color: var(--amber); color: var(--amber); }
+
+  .session-header {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .badge-done { background: rgba(34, 197, 94, 0.2); color: var(--green); }
+  .badge-postponed { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+  .badge-pending { background: rgba(148, 163, 184, 0.2); color: var(--muted); }
+
+  .ex-block { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .ex-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; gap: 6px; }
+  .ex-name { font-weight: 700; font-size: 14px; }
+  .ex-target { font-size: 12px; color: var(--accent); font-weight: 700; background: rgba(239,68,68,0.12); padding: 3px 8px; border-radius: 6px; text-align: right; }
+  .ex-note { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 4px; }
+  .ref-hint { font-size: 12px; color: var(--amber); font-weight: 600; margin-top: 4px; }
+  .set-row { display: grid; grid-template-columns: 42px 1fr 1fr 38px; gap: 8px; align-items: center; margin-top: 6px; }
+  .set-num { font-size: 12px; color: var(--muted); font-weight: 700; text-align: center; line-height: 1.2; }
+  .set-num small { display: block; font-size: 10px; font-weight: 600; color: var(--accent); }
+  .set-row input { padding: 7px 8px; font-size: 14px; text-align: center; }
+  .check-btn {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-weight: bold; cursor: pointer;
+  }
+  .check-btn.checked { background: var(--green); border-color: var(--green); color: #052e16; }
+  .mini-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+  .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+  .timer-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; border-top: 1px solid var(--border); padding: 10px 14px; z-index: 50; }
+  .timer-inner { max-width: 600px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .timer-display { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--text); min-width: 78px; }
+  .timer-display.running { color: var(--green); }
+  .timer-display.done { color: var(--accent); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .timer-presets { display: flex; gap: 5px; flex-wrap: wrap; }
+  .preset-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 9px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .timer-ctrls { display: flex; gap: 6px; }
+
+  .hidden { display: none !important; }
+  .info-box {
+    background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #bbf7d0; padding: 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; margin-bottom: 12px;
+  }
+  .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .stat-row:last-child { border-bottom: none; }
+  .muted-p { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-box">KSC</div>
+    <div>
+      <h1>KSC POWERLIFTING</h1>
+      <div class="subtitle">KSC Method for RAW Powerlifting • Andy Baker</div>
+    </div>
+  </div>
+  <button id="install-btn" class="btn btn-green btn-sm hidden" onclick="triggerInstall()">📲 Installer l'App</button>
+</header>
+
+<div class="container">
+  <div id="install-banner" class="info-box hidden" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+    <span><strong>Prêt à installer :</strong> Plein écran sans barre d'adresse ni pub.</span>
+    <button class="btn btn-green btn-sm" onclick="triggerInstall()">Installer</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-workout" onclick="switchTab('workout')">Séances</button>
+    <button class="tab-btn" id="tab-1rm" onclick="switchTab('1rm')">1RM & Charges</button>
+    <button class="tab-btn" id="tab-guide" onclick="switchTab('guide')">Réglages</button>
+  </div>
+
+  <!-- TAB 1: WORKOUTS -->
+  <div id="view-workout">
+    <div class="week-nav">
+      <button onclick="changeWeek(-1)">‹</button>
+      <div class="week-label">
+        <strong id="week-title">Semaine 1 / 7</strong>
+        <span id="week-desc"></span>
+      </div>
+      <button onclick="changeWeek(1)">›</button>
+    </div>
+
+    <div class="day-pills" id="day-pills"></div>
+
+    <div class="card" id="session-card">
+      <div class="session-header">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+            <strong id="session-name" style="font-size:16px;"></strong>
+            <span id="session-badge" class="badge badge-pending">À faire</span>
+          </div>
+          <div id="session-date-info" style="font-size:12px; color:var(--muted);">Date prévue : —</div>
+        </div>
+      </div>
+
+      <div id="exercises-list"></div>
+
+      <div style="margin-top:12px;">
+        <label for="session-notes">Notes de séance (RPE, fatigue, sensations)</label>
+        <input type="text" id="session-notes" placeholder="Ex : bonne vitesse sur le bench, épaule ok…" onchange="saveNotes()">
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-green" id="complete-btn" onclick="toggleComplete()">✓ Valider la séance</button>
+        <button class="btn btn-amber" onclick="postponeSession()">⏭ Reporter (+1 jour)</button>
+      </div>
+      <div style="margin-top:8px;">
+        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="cascadePostpone()">Décaler cette séance et toutes les suivantes (+1 jour)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 1RM & MAXES -->
+  <div id="view-1rm" class="hidden">
+    <div class="card">
+      <div class="card-title">Maxis du cycle (1RM en kg)</div>
+      <p class="muted-p">Semaine 1 : tu testes le bench et le squat. Semaine 2 : le bench prise serrée et le deadlift. Toutes les charges du cycle se calculent sur ces 4 maxis (arrondies à 2,5 kg). Le jour d'un test, un bouton te permet d'enregistrer directement ton nouveau max.</p>
+      <div class="grid-2">
+        <div>
+          <label for="max-squat">Squat (kg)</label>
+          <input type="number" step="2.5" id="max-squat" onchange="updateMaxes()">
+        </div>
+        <div>
+          <label for="max-bench">Bench Press (kg)</label>
+          <input type="number" step="2.5" id="max-bench" onchange="updateMaxes()">
+        </div>
+        <div>
+          <label for="max-cgbench">Bench prise serrée (kg)</label>
+          <input type="number" step="2.5" id="max-cgbench" onchange="updateMaxes()">
+        </div>
+        <div>
+          <label for="max-deadlift">Deadlift (kg)</label>
+          <input type="number" step="2.5" id="max-deadlift" onchange="updateMaxes()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Calculateur de 1RM estimé (formule d'Epley)</div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label for="calc-weight">Charge soulevée (kg)</label>
+          <input type="number" step="0.5" id="calc-weight" placeholder="140" oninput="calc1RM()">
+        </div>
+        <div>
+          <label for="calc-reps">Répétitions réalisées</label>
+          <input type="number" id="calc-reps" placeholder="5" oninput="calc1RM()">
+        </div>
+      </div>
+      <div style="background:var(--bg); padding:12px; border-radius:10px; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <div style="font-size:12px; color:var(--muted);">1RM estimé</div>
+          <div id="calc-result" style="font-size:22px; font-weight:900; color:var(--green);">— kg</div>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+          <button class="btn btn-secondary btn-sm" onclick="applyCalc('squat')">→ Squat</button>
+          <button class="btn btn-secondary btn-sm" onclick="applyCalc('bench')">→ Bench</button>
+          <button class="btn btn-secondary btn-sm" onclick="applyCalc('cgbench')">→ Serré</button>
+          <button class="btn btn-secondary btn-sm" onclick="applyCalc('deadlift')">→ DL</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Table des pourcentages</div>
+      <div id="pct-table"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SETTINGS & BACKUP -->
+  <div id="view-guide" class="hidden">
+    <div class="card">
+      <div class="card-title">Organisation du cycle</div>
+      <div style="margin-bottom:12px;">
+        <label for="start-date">Date de la 1re séance (lundi de la semaine 1)</label>
+        <input type="date" id="start-date" onchange="updateStartDate()">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="freq">Fréquence</label>
+        <select id="freq" onchange="updateSettings()">
+          <option value="4">4 jours / semaine (lun, mar, jeu, ven)</option>
+          <option value="3">3 jours / semaine (lun, mer, ven, mêmes séances dans le même ordre)</option>
+        </select>
+      </div>
+      <div>
+        <label for="meet">Semaine 7</label>
+        <select id="meet" onchange="updateSettings()">
+          <option value="0">Décharge sans compétition</option>
+          <option value="1">Décharge + compétition le samedi</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sauvegarde</div>
+      <div class="info-box">
+        Fonctionne <strong>100 % hors ligne</strong> une fois installée sur ton Pixel via Chrome.
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button class="btn btn-secondary" onclick="exportData()">💾 Exporter JSON</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">📂 Importer JSON</button>
+        <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+      </div>
+      <button class="btn btn-secondary" onclick="resetCycle()" style="color:var(--accent); margin-top:4px;">↺ Démarrer un nouveau cycle</button>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING REST TIMER -->
+<div class="timer-bar">
+  <div class="timer-inner">
+    <div class="timer-display" id="timer-display">03:00</div>
+    <div class="timer-presets">
+      <button class="preset-btn" onclick="setTimer(90)">1m30</button>
+      <button class="preset-btn" onclick="setTimer(180)">3m</button>
+      <button class="preset-btn" onclick="setTimer(300)">5m</button>
+    </div>
+    <div class="timer-ctrls">
+      <button class="btn btn-green btn-sm" id="timer-toggle" onclick="toggleTimer()">▶</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetTimer()">↺</button>
+    </div>
+  </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-btn').classList.remove('hidden');
+  document.getElementById('install-banner').classList.remove('hidden');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-btn').classList.add('hidden');
+  document.getElementById('install-banner').classList.add('hidden');
+  deferredPrompt = null;
+});
+async function triggerInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-btn').classList.add('hidden');
+  document.getElementById('install-banner').classList.add('hidden');
+}
+
+/* ====================== PROGRAMME : KSC Method for RAW Powerlifting (4 jours, orientation powerlifting) ====================== */
+
+const LIFT_LABELS = { squat: 'squat', bench: 'bench', cgbench: 'bench prise serrée', deadlift: 'deadlift' };
+
+function main(id, name, n, reps, pct, lift, alt, note) {
+  return { id, name, lift, pct, scheme: `${n}×${reps}`, alt, note,
+    sets: Array.from({ length: n }, () => ({ reps: String(reps), pct, lift })) };
+}
+function acc(id, name, min, max, reps, note) {
+  return { id, name, note, maxSets: max, scheme: `${min === max ? min : min + '-' + max}×${reps}`,
+    sets: Array.from({ length: min }, () => ({ reps: String(reps) })) };
+}
+function test(lift, name, note, backoff = [], scheme = '1RM') {
+  return { id: lift + '_test', name, lift, test: true, scheme, note, sets: [{ test: lift, reps: '1' }, ...backoff] };
+}
+const rep = (n, s) => Array.from({ length: n }, () => ({ ...s }));
+
+const X = {
+  dbBench: () => acc('dbbench', 'Développé haltères (plat ou incliné)', 3, 5, '8-10',
+    'Repos 2-3 min, amplitude complète. Série la plus lourde d\'abord, puis allège un peu à chaque série pour rester entre 8 et 10. Si tu fais 10 à la 1re série, monte la prochaine fois.'),
+  triceps: () => acc('triceps', 'Extensions triceps', 3, 5, '10-15', 'Change d\'exercice à chaque séance : barre EZ, haltère, poulie, machine…'),
+  bbRow: () => acc('bbrow', 'Rowing barre', 3, 5, '8-10', 'Repos 2-3 min. Strict, dos verrouillé, tire avec les dorsaux.'),
+  dbRow: () => acc('dbrow', 'Rowing haltère 1 bras ou tirage assis', 3, 5, '8-10', 'Repos 2-3 min.'),
+  chins: () => acc('chins', 'Tractions (max) ou tirage vertical (8-10)', 3, 5, 'max', null),
+  dips: () => acc('dips', 'Dips', 5, 5, 'max', 'Vise au moins 25 répétitions au total. Si impossible : extensions triceps 3-5×10-15 ou pompes.'),
+  sldl: (reps, ref) => ({ ...acc('sldl', 'Soulevé jambes tendues (SLDL)', 2, 3, String(reps),
+    'Depuis le sol à chaque rep, genoux très légèrement fléchis. Environ 20-30 % de moins qu\'au deadlift.' + (ref ? ` Fais mieux qu'en semaine ${ref}.` : '')), ref }),
+  ohp: (reps, ref) => ({ id: 'ohp', name: 'Overhead Press', scheme: `3×${reps} + 1×10-12`, ref,
+    note: ref ? `Fais mieux qu'en semaine ${ref} sur les séries de ${reps} (plus lourd ou plus de reps).` : null,
+    sets: [...rep(3, { reps }), { reps: '10-12' }] }),
+  rackPull: (ref) => ({ id: 'rackpull', name: 'Rack pull', scheme: '1×5 + 1×8-10', ref,
+    note: (ref ? `Série de 5 avec 2,5 à 10 kg de plus qu'en semaine ${ref}.` : 'Monte jusqu\'à une série de 5 prudente.')
+      + ' Puis retire 10 % pour une série de 8-10. Barre juste sous les genoux, sangles conseillées.',
+    sets: [{ reps: '5' }, { reps: '8-10', fromPrev: 0.9 }] }),
+  lightSquat: (pct) => main('lightsquat', 'Squat léger', 3, 5, pct, 'squat', null,
+    'Pour entretenir la technique. Variante possible (front, pause, box…) avec le même volume. Peut se faire après le deadlift.'),
+  cgNote: 'Index sur la limite du moletage. Pareur ou sécurités conseillés : ça peut lâcher d\'un coup.',
+};
+
+function day(id, title, short, exercises) { return { id, title, short, exercises }; }
+
+function buildWeek(w) {
+  const meet = state.meet;
+  switch (w) {
+    case 1: return [
+      day('mon', 'Bench – Intensité / Test', 'Bench test', [
+        test('bench', 'Bench Press', 'Monte jusqu\'à ton 1RM du jour, en évitant les ratés.'), X.dbBench(), X.triceps()]),
+      day('tue', 'Squat – Intensité / Test', 'Squat test', [
+        test('squat', 'Back Squat', 'Monte jusqu\'à ton 1RM du jour, en évitant les ratés.'), X.rackPull(), X.bbRow()]),
+      day('thu', 'Bench – Volume', 'Bench vol', [
+        main('bench_vol', 'Bench Press', 5, 5, 0.75, 'bench', null, 'Repos libre pour finir tout le volume.'), X.ohp('6-8'), X.triceps()]),
+      day('fri', 'Squat – Volume', 'Squat vol', [
+        main('squat_vol', 'Back Squat', 5, 5, 0.75, 'squat', null, 'Repos libre pour finir tout le volume.'), X.sldl(6), X.chins()]),
+    ];
+    case 2: return [
+      day('mon', 'Bench prise serrée – Intensité / Test', 'Serré test', [
+        test('cgbench', 'Bench prise serrée', 'Monte jusqu\'à ton 1RM, enregistre-le, puis fais les séries de retour. ' + X.cgNote,
+          [...rep(3, { reps: '5-8', pct: 0.75, lift: 'cgbench' }), { reps: '8-12', pct: 0.60, lift: 'cgbench' }],
+          '1RM + 3×5-8 + 1×8-12'),
+        X.dips()]),
+      day('tue', 'Deadlift – Intensité / Test', 'DL test', [
+        X.lightSquat(0.60),
+        test('deadlift', 'Deadlift', 'Monte jusqu\'à ton 1RM, enregistre-le, puis une série de répétitions max à 75 % (sangles autorisées).',
+          [{ reps: 'max', pct: 0.75, lift: 'deadlift' }], '1RM + 1×max'),
+        X.dbRow()]),
+      day('thu', 'Bench – Volume', 'Bench vol', [
+        main('bench_vol', 'Bench Press', 5, 4, 0.80, 'bench', 'ou 4×5'), X.ohp('5-7'), X.triceps()]),
+      day('fri', 'Squat – Volume', 'Squat vol', [
+        main('squat_vol', 'Back Squat', 5, 4, 0.80, 'squat', 'ou 4×5'), X.sldl(5), X.chins()]),
+    ];
+    case 3: return [
+      day('mon', 'Bench – Intensité', 'Bench 90 %', [
+        main('bench_int', 'Bench Press', 3, 3, 0.90, 'bench', 'ou 4×2'), X.dbBench(), X.triceps()]),
+      day('tue', 'Squat – Intensité', 'Squat 90 %', [
+        main('squat_int', 'Back Squat', 3, 3, 0.90, 'squat', 'ou 4×2'), X.rackPull(1), X.bbRow()]),
+      day('thu', 'Bench – Volume', 'Bench vol', [
+        main('bench_vol', 'Bench Press', 5, 3, 0.85, 'bench', 'ou 4×4'), X.ohp('4-6'), X.triceps()]),
+      day('fri', 'Squat – Volume', 'Squat vol', [
+        main('squat_vol', 'Back Squat', 5, 3, 0.85, 'squat', 'ou 4×4'), X.sldl(4), X.chins()]),
+    ];
+    case 4: return [
+      day('mon', 'Bench prise serrée – Intensité', 'Serré 90 %', [
+        { id: 'cgbench_int', name: 'Bench prise serrée', scheme: '3×2-3 + 2 séries max', note: 'Séries de retour : autant de reps que possible. ' + X.cgNote,
+          sets: [...rep(3, { reps: '2-3', pct: 0.90, lift: 'cgbench' }), { reps: 'max', pct: 0.80, lift: 'cgbench' }, { reps: 'max', pct: 0.65, lift: 'cgbench' }] },
+        X.dips()]),
+      day('tue', 'Deadlift – Intensité', 'DL 90 %', [
+        X.lightSquat(0.65),
+        { id: 'dl_int', name: 'Deadlift', scheme: '1×max + 1×max', note: 'Une série max à 90 % (2-4 reps), puis une série max à 80 % (5-8 reps).',
+          sets: [{ reps: '2-4', pct: 0.90, lift: 'deadlift' }, { reps: '5-8', pct: 0.80, lift: 'deadlift' }] },
+        X.dbRow()]),
+      day('thu', 'Bench – Volume', 'Bench vol', [
+        main('bench_vol', 'Bench Press', 5, 6, 0.75, 'bench'), X.ohp('6-8', 1), X.triceps()]),
+      day('fri', 'Squat – Volume', 'Squat vol', [
+        main('squat_vol', 'Back Squat', 5, 6, 0.75, 'squat'), X.sldl(6, 1), X.chins()]),
+    ];
+    case 5: return [
+      day('mon', 'Bench – Intensité', 'Bench 95 %', [
+        main('bench_int', 'Bench Press', 3, 2, 0.95, 'bench', 'ou 6×1'), X.dbBench(), X.triceps()]),
+      day('tue', 'Squat – Intensité', 'Squat 95 %', [
+        main('squat_int', 'Back Squat', 3, 2, 0.95, 'squat', 'ou 6×1'), X.rackPull(3), X.bbRow()]),
+      day('thu', 'Bench – Volume', 'Bench vol', [
+        main('bench_vol', 'Bench Press', 5, 5, 0.80, 'bench', 'ou 6×4'), X.ohp('5-7', 2), X.triceps()]),
+      day('fri', 'Squat – Volume', 'Squat vol', [
+        main('squat_vol', 'Back Squat', 5, 5, 0.80, 'squat', 'ou 6×4'), X.sldl(5, 2), X.chins()]),
+    ];
+    case 6: return [
+      day('mon', 'Bench prise serrée – Intensité', 'Serré 95 %', [
+        { id: 'cgbench_int', name: 'Bench prise serrée', scheme: '3×2 + 2 séries max', alt: 'ou 6×1', note: 'Séries de retour : autant de reps que possible. ' + X.cgNote,
+          sets: [...rep(3, { reps: '2', pct: 0.95, lift: 'cgbench' }), { reps: 'max', pct: 0.85, lift: 'cgbench' }, { reps: 'max', pct: 0.70, lift: 'cgbench' }] },
+        X.dips()]),
+      day('tue', 'Deadlift – Intensité', 'DL 95 %', [
+        X.lightSquat(0.70),
+        { id: 'dl_int', name: 'Deadlift', scheme: '1×max + 1×max', note: 'Une série max à 95 % (2-3 reps), puis une série max à 85 % (3-6 reps).',
+          sets: [{ reps: '2-3', pct: 0.95, lift: 'deadlift' }, { reps: '3-6', pct: 0.85, lift: 'deadlift' }] },
+        X.dbRow()]),
+      day('thu', 'Bench – Volume', 'Bench vol', [
+        main('bench_vol', 'Bench Press', 5, 4, 0.85, 'bench', 'ou 6×3'), X.ohp('3-5'), X.triceps()]),
+      day('fri', 'Squat – Volume', 'Squat vol', [
+        main('squat_vol', 'Back Squat', 5, 4, 0.85, 'squat', 'ou 6×3'), X.sldl(4, 3), X.chins()]),
+    ];
+    case 7:
+      if (meet) return [
+        day('tue', 'Décharge – Squat & Bench', 'Décharge', [
+          main('squat_dl', 'Back Squat', 3, 3, 0.75, 'squat'), main('bench_dl', 'Bench Press', 3, 3, 0.75, 'bench')]),
+        day('sat', 'Compétition', 'Compét', ['squat', 'bench', 'deadlift'].map(l => ({
+          id: 'meet_' + l, name: { squat: 'Squat', bench: 'Bench Press', deadlift: 'Deadlift' }[l], lift: l, meet: true, scheme: '3 essais',
+          note: 'Essai 1 : 90-95 % du 1RM. Essai 2 : environ 5 % au-dessus du 1RM. Essai 3 : selon les sensations (+2,5 à 10 kg).',
+          sets: [{ label: 'E1', reps: '1', pct: 0.90, lift: l, pctMax: 0.95 }, { label: 'E2', reps: '1', pct: 1.05, lift: l }, { label: 'E3', reps: '1' }] }))),
+      ];
+      return [
+        day('tue', 'Décharge – Squat & Bench', 'Décharge', [
+          main('squat_dl', 'Back Squat', 3, 3, 0.70, 'squat'), main('bench_dl', 'Bench Press', 3, 3, 0.70, 'bench')]),
+        day('fri', 'Décharge – Squat, Bench & Deadlift', 'Décharge', [
+          main('squat_dl', 'Back Squat', 3, 3, 0.75, 'squat'), main('bench_dl', 'Bench Press', 3, 3, 0.75, 'bench'),
+          main('dl_dl', 'Deadlift', 1, 3, 0.75, 'deadlift')]),
+      ];
+  }
+  return [];
+}
+
+const WEEK_DESC = {
+  1: 'Tests bench & squat • Volume 5×5 à 75 %',
+  2: 'Tests bench serré & deadlift • Volume 80 %',
+  3: 'Intensité 90 % • Volume 85 %',
+  4: 'Serré & deadlift 90 % • Volume 75 %, plus de reps',
+  5: 'Intensité 95 % • Volume 80 %',
+  6: 'Serré & deadlift 95 % • Volume 85 %',
+};
+
+/* ====================== ÉTAT ====================== */
+
+const STORE = 'ksc_raw_pl_v3';
+const DEFAULT_MAXES = { squat: 160, bench: 115, cgbench: 102.5, deadlift: 190, ohp: 70 };
+
+function todayISO(nextMonday) {
+  const d = new Date();
+  if (nextMonday) d.setDate(d.getDate() + ((8 - d.getDay()) % 7));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+let state = {
+  version: 3,
+  maxes: { ...DEFAULT_MAXES },
+  currentWeek: 1,
+  currentDay: 'mon',
+  startDate: todayISO(true),
+  freq: 4,
+  meet: false,
+  sessions: {}
+};
+
+function normalizeState() {
+  state.maxes = { ...DEFAULT_MAXES, ...(state.maxes || {}) };
+  if (!state.sessions || typeof state.sessions !== 'object') state.sessions = {};
+  state.freq = Number(state.freq) === 3 ? 3 : 4;
+  state.meet = !!state.meet;
+  state.currentWeek = Math.min(7, Math.max(1, parseInt(state.currentWeek) || 1));
+  const days = buildWeek(state.currentWeek);
+  if (!days.some(d => d.id === state.currentDay)) state.currentDay = days[0].id;
+}
+
+function loadState() {
+  const saved = localStorage.getItem(STORE);
+  if (saved) {
+    try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+  } else {
+    // Reprise depuis l'ancienne version : maxis et date de début (l'ancienne sauvegarde reste intacte)
+    try {
+      const old = JSON.parse(localStorage.getItem('ksc_powerlifting_v2') || 'null');
+      if (old && old.maxes) {
+        state.maxes = { ...state.maxes, ...old.maxes };
+        state.maxes.cgbench = round25((old.maxes.bench || DEFAULT_MAXES.bench) * 0.9);
+      }
+      if (old && old.startDate) state.startDate = old.startDate;
+    } catch (e) {}
+  }
+  normalizeState();
+  fillSettingsUI();
+}
+
+function fillSettingsUI() {
+  ['squat', 'bench', 'cgbench', 'deadlift'].forEach(l => { document.getElementById('max-' + l).value = state.maxes[l]; });
+  document.getElementById('start-date').value = state.startDate;
+  document.getElementById('freq').value = String(state.freq);
+  document.getElementById('meet').value = state.meet ? '1' : '0';
+}
+
+function saveState() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+}
+
+function round25(val) { return Math.round(val / 2.5) * 2.5; }
+function fmtKg(v) { return String(v).replace('.', ','); }
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function getSessionKey(w, d) { return `w${w}_${d}`; }
+function getSessionData(w, d) {
+  const k = getSessionKey(w, d);
+  if (!state.sessions[k]) state.sessions[k] = { status: 'pending', offsetDays: 0, notes: '', logs: {}, extra: {} };
+  if (!state.sessions[k].extra) state.sessions[k].extra = {};
+  if (!state.sessions[k].logs) state.sessions[k].logs = {};
+  return state.sessions[k];
+}
+
+/* ====================== DATES ====================== */
+
+const DAY_OFFSETS = { mon: 0, tue: 1, thu: 3, fri: 4, sat: 5 };
+
+function allSessions() {
+  const out = [];
+  for (let w = 1; w <= 7; w++) buildWeek(w).forEach(d => out.push({ w, d: d.id }));
+  return out;
+}
+function sessionIndex(w, d) { return allSessions().findIndex(s => s.w === w && s.d === d); }
+
+function getScheduledDate(w, d) {
+  const base = new Date(state.startDate + 'T00:00:00');
+  if (isNaN(base)) return '—';
+  let days;
+  if (state.freq === 3) {
+    const i = sessionIndex(w, d);
+    days = Math.floor(i / 3) * 7 + [0, 2, 4][i % 3];
+  } else {
+    days = (w - 1) * 7 + DAY_OFFSETS[d];
+  }
+  days += getSessionData(w, d).offsetDays || 0;
+  base.setDate(base.getDate() + days);
+  return base.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+/* ====================== RENDU ====================== */
+
+function targetFor(set) {
+  if (set.pct && set.lift && state.maxes[set.lift]) return round25(state.maxes[set.lift] * set.pct);
+  return null;
+}
+
+function bestLogged(w, exId) {
+  let best = null;
+  buildWeek(w).forEach(d => {
+    const s = state.sessions[getSessionKey(w, d.id)];
+    if (!s || !s.logs) return;
+    d.exercises.forEach((ex, i) => {
+      if (ex.id !== exId) return;
+      Object.entries(s.logs).forEach(([k, l]) => {
+        if (!k.startsWith(i + '_')) return;
+        const wv = parseFloat(l.w);
+        if (wv > 0 && (!best || wv > best.w || (wv === best.w && (+l.r || 0) > (+best.r || 0)))) best = { w: wv, r: l.r };
+      });
+    });
+  });
+  return best;
+}
+
+function render() {
+  const w = state.currentWeek;
+  const days = buildWeek(w);
+  if (!days.some(d => d.id === state.currentDay)) state.currentDay = days[0].id;
+
+  document.getElementById('week-title').textContent = `Semaine ${w} / 7`;
+  document.getElementById('week-desc').textContent = w === 7 ? (state.meet ? 'Décharge + compétition' : 'Décharge, puis nouveau cycle') : WEEK_DESC[w];
+
+  const pillsEl = document.getElementById('day-pills');
+  pillsEl.style.gridTemplateColumns = `repeat(${days.length}, 1fr)`;
+  pillsEl.innerHTML = '';
+  days.forEach(dt => {
+    const s = getSessionData(w, dt.id);
+    const btn = document.createElement('div');
+    btn.className = `day-pill ${dt.id === state.currentDay ? 'active' : ''} ${s.status === 'done' ? 'done' : ''} ${s.status === 'postponed' ? 'postponed' : ''}`;
+    btn.innerHTML = `${esc(dt.short)}<br><span style="font-size:10px;opacity:0.8">${s.status === 'done' ? '✓ Fait' : (s.status === 'postponed' ? '⏭ Reporté' : esc(getScheduledDate(w, dt.id)))}</span>`;
+    btn.onclick = () => { state.currentDay = dt.id; saveState(); render(); };
+    pillsEl.appendChild(btn);
+  });
+
+  const dayTpl = days.find(d => d.id === state.currentDay);
+  const sData = getSessionData(w, dayTpl.id);
+  document.getElementById('session-name').textContent = dayTpl.title;
+  document.getElementById('session-date-info').textContent = `Date prévue : ${getScheduledDate(w, dayTpl.id)}` + (sData.offsetDays ? ` (+${sData.offsetDays} j de report)` : '');
+  document.getElementById('session-notes').value = sData.notes || '';
+  document.getElementById('complete-btn').textContent = sData.status === 'done' ? '↺ Annuler la validation' : '✓ Valider la séance';
+
+  const badge = document.getElementById('session-badge');
+  if (sData.status === 'done') { badge.className = 'badge badge-done'; badge.textContent = '✓ Terminée'; }
+  else if (sData.status === 'postponed') { badge.className = 'badge badge-postponed'; badge.textContent = '⏭ Reportée'; }
+  else { badge.className = 'badge badge-pending'; badge.textContent = 'À faire'; }
+
+  const listEl = document.getElementById('exercises-list');
+  listEl.innerHTML = '';
+
+  dayTpl.exercises.forEach((ex, exIdx) => {
+    const extra = sData.extra[ex.id] || 0;
+    const sets = ex.sets.concat(rep(extra, { reps: ex.sets[ex.sets.length - 1].reps }));
+    const pcts = [...new Set(ex.sets.filter(s => s.pct).map(s => s.pct))];
+    const uniform = pcts.length === 1 && ex.sets.every(s => s.pct === pcts[0]);
+
+    let target = esc(ex.scheme);
+    if (uniform && ex.lift) target += ` • ${fmtKg(round25(state.maxes[ex.lift] * pcts[0]))} kg (${fmtKg(Math.round(pcts[0] * 1000) / 10)} %)`;
+    if (ex.test) target += `<br><span style="font-weight:600;opacity:0.85">max actuel : ${fmtKg(state.maxes[ex.lift])} kg</span>`;
+
+    const box = document.createElement('div');
+    box.className = 'ex-block';
+    let html = `
+      <div class="ex-top">
+        <span class="ex-name">${esc(ex.name)}</span>
+        <span class="ex-target">${target}${ex.alt ? `<br><span style="font-weight:600;opacity:0.85">${esc(ex.alt)}</span>` : ''}</span>
+      </div>`;
+    if (ex.note) html += `<div class="ex-note">${esc(ex.note)}</div>`;
+    if (ex.ref) {
+      const b = bestLogged(ex.ref, ex.id);
+      html += `<div class="ref-hint">${b ? `Semaine ${ex.ref} : ${fmtKg(b.w)} kg${b.r ? ' × ' + esc(b.r) : ''}` : `Semaine ${ex.ref} : rien de noté`}</div>`;
+    }
+    box.innerHTML = html;
+
+    sets.forEach((set, i) => {
+      const logKey = `${exIdx}_${i}`;
+      const log = sData.logs[logKey] || {};
+      let tgt = targetFor(set);
+      if (set.fromPrev) {
+        const prevW = parseFloat((sData.logs[`${exIdx}_${i - 1}`] || {}).w);
+        if (prevW > 0) tgt = round25(prevW * set.fromPrev);
+      }
+      const wVal = log.w !== undefined ? log.w : (tgt ?? '');
+      const repsNum = /^\d+$/.test(set.reps) ? set.reps : '';
+      const rVal = log.r !== undefined ? log.r : repsNum;
+      let label = set.label || (set.test ? '1RM' : 'S' + (i + 1));
+      let sub = '';
+      if (set.pctMax) sub = `${Math.round(set.pct * 100)}-${Math.round(set.pctMax * 100)} %`;
+      else if (!uniform && set.pct) sub = `${fmtKg(Math.round(set.pct * 1000) / 10)} %`;
+      else if (set.fromPrev) sub = '−10 %';
+
+      const row = document.createElement('div');
+      row.className = 'set-row';
+      row.innerHTML = `
+        <div class="set-num">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>
+        <input type="number" step="0.5" inputmode="decimal" placeholder="kg" aria-label="${esc(label)} charge en kg" value="${esc(wVal)}" onchange="updateLog('${logKey}', 'w', this.value, ${set.test || sets[i + 1]?.fromPrev ? 'true' : 'false'})">
+        <input type="number" inputmode="numeric" placeholder="${esc(set.reps)} reps" aria-label="${esc(label)} répétitions" value="${esc(rVal)}" onchange="updateLog('${logKey}', 'r', this.value)">
+        <button class="check-btn ${log.done ? 'checked' : ''}" aria-label="${log.done ? 'Série faite' : 'Marquer la série comme faite'}" onclick="toggleSetDone('${logKey}', ${tgt ?? 'null'}, '${repsNum}')">✓</button>
+      `;
+      box.appendChild(row);
+
+      if (set.test) {
+        const tested = parseFloat(log.w);
+        if (tested > 0 && tested !== state.maxes[set.test]) {
+          const b = document.createElement('div');
+          b.className = 'mini-row';
+          b.innerHTML = `<button class="btn btn-green btn-sm" onclick="saveTestedMax('${set.test}', ${tested})">Enregistrer ${fmtKg(tested)} kg comme 1RM ${esc(LIFT_LABELS[set.test])}</button>`;
+          box.appendChild(b);
+        }
+      }
+    });
+
+    if (ex.maxSets && (sets.length < ex.maxSets || extra > 0)) {
+      const m = document.createElement('div');
+      m.className = 'mini-row';
+      if (sets.length < ex.maxSets) m.innerHTML += `<button class="btn btn-secondary btn-sm" onclick="changeExtra('${ex.id}', 1)">+ série</button>`;
+      if (extra > 0) m.innerHTML += `<button class="btn btn-secondary btn-sm" onclick="changeExtra('${ex.id}', -1)">− série</button>`;
+      box.appendChild(m);
+    }
+    listEl.appendChild(box);
+  });
+
+  renderPctTable();
+}
+
+/* ====================== ACTIONS ====================== */
+
+function updateLog(key, field, val, rerender) {
+  const sData = getSessionData(state.currentWeek, state.currentDay);
+  if (!sData.logs[key]) sData.logs[key] = {};
+  sData.logs[key][field] = val;
+  saveState();
+  if (rerender) render();
+}
+
+function toggleSetDone(key, defW, defR) {
+  const sData = getSessionData(state.currentWeek, state.currentDay);
+  const l = sData.logs[key] || (sData.logs[key] = {});
+  if (l.w === undefined && defW != null) l.w = defW;
+  if (l.r === undefined && defR) l.r = defR;
+  l.done = !l.done;
+  if (l.done) startTimer();
+  saveState();
+  render();
+}
+
+function changeExtra(exId, delta) {
+  const sData = getSessionData(state.currentWeek, state.currentDay);
+  sData.extra[exId] = Math.max(0, (sData.extra[exId] || 0) + delta);
+  saveState();
+  render();
+}
+
+function saveTestedMax(lift, kg) {
+  state.maxes[lift] = kg;
+  document.getElementById('max-' + lift).value = kg;
+  saveState();
+  render();
+}
+
+function saveNotes() {
+  const sData = getSessionData(state.currentWeek, state.currentDay);
+  sData.notes = document.getElementById('session-notes').value;
+  saveState();
+}
+
+function toggleComplete() {
+  const sData = getSessionData(state.currentWeek, state.currentDay);
+  sData.status = sData.status === 'done' ? 'pending' : 'done';
+  saveState();
+  render();
+}
+
+function postponeSession() {
+  const sData = getSessionData(state.currentWeek, state.currentDay);
+  sData.status = 'postponed';
+  sData.offsetDays = (sData.offsetDays || 0) + 1;
+  saveState();
+  render();
+}
+
+function cascadePostpone() {
+  const list = allSessions();
+  const from = sessionIndex(state.currentWeek, state.currentDay);
+  list.slice(from).forEach(s => {
+    const d = getSessionData(s.w, s.d);
+    d.offsetDays = (d.offsetDays || 0) + 1;
+  });
+  const cur = getSessionData(state.currentWeek, state.currentDay);
+  if (cur.status === 'pending') cur.status = 'postponed';
+  saveState();
+  render();
+  alert('Cette séance et toutes les suivantes ont été décalées de +1 jour.');
+}
+
+function changeWeek(delta) {
+  state.currentWeek = Math.min(7, Math.max(1, state.currentWeek + delta));
+  state.currentDay = buildWeek(state.currentWeek)[0].id;
+  saveState();
+  render();
+}
+
+function switchTab(tab) {
+  ['workout', '1rm', 'guide'].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+  });
+}
+
+function updateMaxes() {
+  ['squat', 'bench', 'cgbench', 'deadlift'].forEach(l => {
+    state.maxes[l] = parseFloat(document.getElementById('max-' + l).value) || 0;
+  });
+  saveState();
+  render();
+}
+
+function updateSettings() {
+  state.freq = document.getElementById('freq').value === '3' ? 3 : 4;
+  state.meet = document.getElementById('meet').value === '1';
+  normalizeState();
+  saveState();
+  render();
+}
+
+let lastCalc1RM = 0;
+function calc1RM() {
+  const w = parseFloat(document.getElementById('calc-weight').value);
+  const r = parseInt(document.getElementById('calc-reps').value);
+  if (w > 0 && r > 0) {
+    lastCalc1RM = r === 1 ? w : round25(w * (1 + r / 30));
+    document.getElementById('calc-result').textContent = `${fmtKg(lastCalc1RM)} kg`;
+  } else {
+    lastCalc1RM = 0;
+    document.getElementById('calc-result').textContent = '— kg';
+  }
+}
+
+function applyCalc(lift) {
+  if (!lastCalc1RM) return;
+  state.maxes[lift] = lastCalc1RM;
+  document.getElementById(`max-${lift}`).value = lastCalc1RM;
+  saveState();
+  render();
+  alert(`1RM ${LIFT_LABELS[lift]} mis à jour : ${fmtKg(lastCalc1RM)} kg`);
+}
+
+function renderPctTable() {
+  const pcts = [95, 90, 85, 80, 75, 70, 65, 60];
+  const m = state.maxes;
+  document.getElementById('pct-table').innerHTML = pcts.map(p => `
+    <div class="stat-row">
+      <strong>${p} %</strong>
+      <span>SQ ${fmtKg(round25(m.squat * p / 100))} • BP ${fmtKg(round25(m.bench * p / 100))} • CG ${fmtKg(round25(m.cgbench * p / 100))} • DL ${fmtKg(round25(m.deadlift * p / 100))}</span>
+    </div>`).join('');
+}
+
+function updateStartDate() {
+  state.startDate = document.getElementById('start-date').value || todayISO();
+  saveState();
+  render();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ksc-backup-${todayISO()}.json`;
+  a.click();
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && parsed.maxes) {
+        if (parsed.version === 3) state = { ...state, ...parsed };
+        else { // sauvegarde de l'ancienne version : on reprend maxis et date
+          state.maxes = { ...state.maxes, ...parsed.maxes };
+          if (parsed.startDate) state.startDate = parsed.startDate;
+        }
+        normalizeState();
+        saveState();
+        fillSettingsUI();
+        render();
+        alert('Sauvegarde restaurée.');
+      } else alert('Fichier de sauvegarde invalide.');
+    } catch (err) {
+      alert('Fichier de sauvegarde invalide.');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function resetCycle() {
+  if (confirm('Effacer toutes les séances notées et démarrer un nouveau cycle de 7 semaines (à partir de lundi prochain, ou d\'aujourd\'hui si on est lundi) ? (Tes maxis sont conservés.)')) {
+    state.sessions = {};
+    state.currentWeek = 1;
+    state.currentDay = 'mon';
+    state.startDate = todayISO(true);
+    fillSettingsUI();
+    saveState();
+    render();
+  }
+}
+
+/* ====================== CHRONO ====================== */
+
+let timerSeconds = 180;
+let timerDefault = 180;
+let timerInterval = null;
+
+function formatTime(sec) {
+  return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+}
+function updateTimerUI() {
+  const disp = document.getElementById('timer-display');
+  disp.textContent = formatTime(timerSeconds);
+  disp.className = 'timer-display' + (timerInterval ? ' running' : (timerSeconds === 0 ? ' done' : ''));
+  document.getElementById('timer-toggle').textContent = timerInterval ? '⏸' : '▶';
+}
+function setTimer(sec) {
+  clearInterval(timerInterval); timerInterval = null;
+  timerDefault = sec; timerSeconds = sec;
+  updateTimerUI();
+}
+function startTimer() {
+  if (timerInterval) return;
+  if (timerSeconds === 0) timerSeconds = timerDefault;
+  timerInterval = setInterval(() => {
+    if (timerSeconds > 0) { timerSeconds--; updateTimerUI(); }
+    else {
+      clearInterval(timerInterval); timerInterval = null; updateTimerUI();
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    }
+  }, 1000);
+  updateTimerUI();
+}
+function toggleTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; updateTimerUI(); }
+  else startTimer();
+}
+function resetTimer() {
+  clearInterval(timerInterval); timerInterval = null;
+  timerSeconds = timerDefault;
+  updateTimerUI();
+}
+
+loadState();
+render();
+updateTimerUI();
+</script>
+</body>
+</html>
